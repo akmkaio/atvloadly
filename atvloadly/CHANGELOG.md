@@ -2,15 +2,32 @@
 
 All notable changes to this Home Assistant add-on are documented here.
 
-## 0.1.2 - 2026-11-02
+## 0.1.3 - 2026-12-04
 
 ### Changed
-- Promoted the Home Assistant add-on build based on upstream atvloadly `v0.8.2` to stable.
-- Kept the Home Assistant wrapper, private D-Bus, Avahi discovery configuration, host networking, and persistent `/data` volume.
-- Published the stable add-on image with its versioned tag and the `latest` tag.
+- Updated the bundled upstream atvloadly application from v0.8.2 to v0.8.8.
+- Promoted the previously built beta image to the stable GHCR `latest` tag without rebuilding it.
+- Preserved the previous stable image as `rollback-0.1.2` in GHCR.
+- Kept the Home Assistant wrapper, private D-Bus, Avahi discovery configuration, host networking, port 5533, and persistent `/data` volume unchanged.
+- Expanded the add-on documentation with installation, network, security, persistence, update, and troubleshooting guidance.
+
+### Upstream changes included
+- Improved handling of on-link LAN addresses outside the RFC 1918 ranges.
+- Fixed AFC preflight to use the selected device endpoint during installation.
 
 ### Validation
-- Verified on Home Assistant OS; the add-on starts and operates correctly with upstream atvloadly `v0.8.2`.
+- The amd64 container image build completed successfully.
+- Home Assistant OS runtime validation remains pending: startup, Apple TV mDNS discovery, manual device handling, Apple Account authentication, IPA installation, and persistence after restart.
+
+## 0.1.2-beta.1 - 2026-10-31
+
+### Changed
+- Added a prerelease build based on upstream atvloadly v0.8.2.
+- Kept the Home Assistant wrapper, private D-Bus, Avahi discovery configuration, host networking, and persistent `/data` volume unchanged.
+- Published this test version separately from the stable `latest` image tag.
+
+### Testing
+- Pending validation on Home Assistant OS: startup, Apple TV mDNS discovery, existing pairing data, Apple Account authentication, IPA installation, and persistence after restart.
 
 ## 0.1.1 - 2026-10-30
 

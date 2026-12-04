@@ -1,6 +1,6 @@
 # Home Assistant add-on wrapper for atvloadly.
-# Pin the validated upstream version; bump deliberately.
-FROM ghcr.io/bitxeno/atvloadly:v0.8.2
+# Pin the upstream version deliberately; bump only after evaluating a release.
+FROM ghcr.io/bitxeno/atvloadly:v0.8.8
 
 USER root
 

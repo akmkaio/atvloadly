@@ -1,59 +1,101 @@
 # atvloadly for Home Assistant OS
 
-This add-on packages the original [atvloadly project](https://github.com/bitxeno/atvloadly) for Home Assistant OS (amd64). It adds the Avahi and D-Bus services required for network discovery and runs the original atvloadly application.
+This repository packages the upstream [atvloadly](https://github.com/bitxeno/atvloadly) Docker image as a Home Assistant add-on. The current add-on image uses upstream **v0.8.8** and targets **Home Assistant OS on amd64**.
 
-## Current upstream version
+The add-on adds Avahi and D-Bus inside its container and starts the original atvloadly service. The upstream application and its web interface are maintained by the original project; this repository provides the Home Assistant packaging and runtime integration.
 
-This add-on currently uses upstream atvloadly `v0.8.2`. The Home Assistant add-on has its own independent version number.
+## Installation
 
-## Disclaimer and transparency
+1. In Home Assistant, open **Settings → Apps** (or **Add-ons**, depending on the Home Assistant version).
+2. Open the app-store menu and choose **Repositories**.
+3. Add this repository:
 
-This Home Assistant add-on was created with the assistance of AI tools.
+   `https://github.com/akmkaio/atvloadly`
 
-Its purpose is to provide a lightweight packaging of the original upstream atvloadly project for Home Assistant OS. It does not aim to replace or independently modify the upstream application beyond the adaptations required to run it as a Home Assistant add-on.
+4. Refresh the store, find **atvloadly**, and install it.
+5. Start the app and open its web interface from the app page.
 
-**Please be aware of the following limitations:**
+If you already have an earlier version installed from this repository, use the Home Assistant update function. **Do not uninstall the existing add-on to upgrade it**: keeping the existing installation preserves its associated `/data` volume.
 
-- The add-on code and configuration have not undergone an independent security audit or formal code review.
-- Testing has been performed only on the maintainer's own Home Assistant OS installation and hardware.
-- Compatibility and reliability have not been verified on other Home Assistant installations, hardware configurations, or network environments.
-- Successful operation in the maintainer's environment does not guarantee that the add-on will work as expected in every setup.
+## Accessing the web interface
 
-Use it at your own discretion. Always keep backups of your Home Assistant data, especially the add-on's persistent data.
+The web interface is exposed directly on the Home Assistant host at **port 5533**. The add-on does not use Home Assistant Ingress.
 
-This project is community-driven and is provided as-is, without any guarantee of functionality, security, or compatibility.
+Open it through the app page or visit:
 
-## Network and access
+`http://HOME_ASSISTANT_IP:5533`
 
-- The add-on uses host networking to support Apple TV discovery through multicast/mDNS.
-- Avahi and D-Bus run inside the add-on container to support network discovery.
-- Home Assistant and the Apple TV should be on the same local network, with multicast traffic allowed.
-- The web interface is available directly at `http://<HOME_ASSISTANT_IP>:5533`.
-- The interface is not accessed through Home Assistant ingress.
+Replace `HOME_ASSISTANT_IP` with the address of your Home Assistant host.
 
-**Security notice:** atvloadly does not provide built-in authentication. Because the add-on uses host networking, its web interface may be accessible to other devices on your local network.
+## Network discovery and requirements
 
-Do not expose port `5533` to the public internet. Use it only on a trusted network and apply firewall restrictions where appropriate.
+- The add-on uses host networking so Apple TV discovery over multicast DNS (mDNS) can work.
+- Avahi discovers network interfaces automatically. Its configuration keeps service browsing enabled but disables publication of the add-on's own mDNS records.
+- A private D-Bus and Avahi daemon run inside the container. The add-on does not mount undocumented Home Assistant OS host sockets.
+- Home Assistant and the Apple TV should be reachable on the same LAN or on networks where multicast DNS discovery is correctly relayed.
+- VLAN isolation, Wi-Fi client isolation, multicast filtering, or firewall rules may prevent discovery even when ordinary IP connectivity works.
 
-## Persistent data
+The add-on requires the `NET_RAW` capability for its network discovery/runtime requirements. It is built for amd64; other architectures are not currently declared as supported.
 
-The add-on uses Home Assistant's persistent `/data` directory to store atvloadly's database, pairing information, configuration, and deployment/signing key material.
+## Pairing and installing apps
 
-- This data is preserved across normal add-on restarts and updates.
-- Back up the add-on's data before reinstalling, migrating, or rebuilding it.
-- Do not delete the add-on's data if you want to preserve your Apple TV pairing and signing identity.
-- Never share backups or logs that may contain sensitive information.
+1. On the Apple TV, open **Settings → Remotes and Devices → Remote App and Devices** and enter pairing mode.
+2. Open the atvloadly web interface. The Apple TV should appear as an available device when discovery is working.
+3. Select the Apple TV and follow the pairing instructions.
+4. After pairing, select the connected device and use the installation page to upload an IPA.
+5. Follow the upstream interface for signing and installation options.
 
-## Apple Account and signing
+For details about supported signing methods, Apple Account requirements, and upstream features, consult the [official atvloadly documentation](https://github.com/bitxeno/atvloadly).
 
-Use a dedicated Apple Account for sideloading if possible.
+## Apple Account and security
 
-Apple Account credentials, pairing information, and signing material are sensitive. Protect access to Home Assistant and keep the add-on's persistent data private.
+- Consider using a dedicated Apple Account for sideloading rather than an account used for personal iCloud data.
+- Protect access to Home Assistant and the atvloadly web interface.
+- atvloadly does not provide built-in web-interface authentication. Because the service listens on the host network, port 5533 may be reachable by other devices on your LAN.
+- Do not forward port 5533 directly to the public internet. Use trusted networks and firewall rules.
+- Treat logs and backups as sensitive: they may contain device, account, pairing, or signing-related information.
 
-Apple's account type and security requirements may affect authentication and app signing. Refer to the [upstream atvloadly project](https://github.com/bitxeno/atvloadly) for information about its Apple authentication and signing requirements.
+## Persistent data and backups
+
+Home Assistant stores the add-on's persistent data in its `/data` volume. This includes atvloadly's database, configuration, pairing information, and deployment/signing key material.
+
+- Make a Home Assistant add-on backup before upgrading, reinstalling, or migrating the add-on.
+- Do not delete the add-on's data when removing or reinstalling it if you need to preserve pairing and signing identity.
+- A separately installed add-on from a different repository branch has its own data volume. It does not automatically reuse the stable add-on's `/data` contents.
+- Do not copy data between installations until compatibility has been considered and a backup exists.
+
+## Updating and rollback
+
+The add-on image is pinned to a specific upstream release. Updating the upstream version requires changing the `FROM` line in `atvloadly/Dockerfile`, updating the add-on version in `atvloadly/config.yaml`, documenting the change in `CHANGELOG.md`, and building/testing a new image.
+
+The stable Home Assistant add-on uses the `latest` image tag. Versioned image tags are retained for traceability. The previous stable image is preserved in GHCR as `rollback-0.1.2` so it can be restored if the new version causes problems.
+
+If rollback is required, restore the previous image tag in GHCR and then make Home Assistant pull the restored image. A Home Assistant backup is also recommended because application data formats may change between upstream versions.
 
 ## Troubleshooting
 
-- **Apple TV not detected:** Check that Home Assistant and the Apple TV are on the same local network and that multicast/mDNS traffic is not blocked by VLANs, client isolation, or firewall rules.
-- **Avahi fails to start:** Check the add-on logs for D-Bus startup errors or another service already using UDP port `5353`.
-- **Apple authentication fails:** Check your Apple Account credentials and authentication settings. Authentication problems may originate from Apple's services or account security requirements rather than the Home Assistant packaging. Avoid repeated rapid login attempts.
+**Apple TV is not detected**
+- Confirm that the Apple TV and Home Assistant are on the same LAN or have working mDNS reflection.
+- Check VLAN, Wi-Fi client isolation, multicast filtering, and firewall settings.
+- Inspect the add-on logs for Avahi or D-Bus startup errors.
+
+**The web interface does not open**
+- Confirm that the add-on is running.
+- Check that port 5533 is not already occupied by another service.
+- Try opening `http://HOME_ASSISTANT_IP:5533` directly from a device on the LAN.
+
+**Apple Account login or 2FA fails**
+- Check the upstream atvloadly documentation and the add-on logs.
+- Avoid repeated rapid login attempts.
+- Do not disable Apple account security protections as a routine troubleshooting step. If an authentication issue requires changing an account security setting, understand the implications and restore the intended protection afterward.
+
+**Installation fails**
+- Confirm that the IPA is valid and compatible with the target Apple TV/tvOS.
+- Review the upstream interface and logs for signing, pairing, or device-endpoint errors.
+- Test with a small known-good IPA before concluding that the Home Assistant wrapper is responsible.
+
+## Upstream project
+
+- Source code and releases: [bitxeno/atvloadly](https://github.com/bitxeno/atvloadly)
+- Upstream release included in this add-on image: [v0.8.8](https://github.com/bitxeno/atvloadly/releases/tag/v0.8.8)
+- Home Assistant wrapper: [akmkaio/atvloadly](https://github.com/akmkaio/atvloadly)

@@ -1,6 +1,6 @@
 name: "atvloadly"
 slug: "atvloadly_ha"
-version: "0.1.2"
+version: "0.1.3"
 description: "Sideload and automatically refresh apps on Apple TV"
 url: "https://github.com/akmkaio/atvloadly"
 arch:
