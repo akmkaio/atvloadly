@@ -2,6 +2,20 @@
 
 All notable changes to this Home Assistant add-on are documented here.
 
+## 0.1.3-beta.1 - 2026-12-04
+
+### Changed
+- Updated the bundled upstream atvloadly application from v0.8.2 to v0.8.8.
+- Kept the Home Assistant wrapper, private D-Bus, Avahi discovery configuration, host networking, port 5533, and persistent `/data` volume unchanged.
+- Published this test version separately from the stable `latest` image tag.
+
+### Upstream changes included
+- Improved handling of on-link LAN addresses outside the RFC 1918 ranges.
+- Fixed AFC preflight to use the selected device endpoint during installation.
+
+### Testing
+- Pending validation on Home Assistant OS: startup, Apple TV mDNS discovery, manual device handling, Apple Account authentication, IPA installation, and persistence after restart.
+
 ## 0.1.2-beta.1 - 2026-10-31
 
 ### Changed
